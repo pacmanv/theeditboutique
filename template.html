@@ -247,29 +247,40 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   .sec-head{grid-template-columns:1fr}
   .card{--w:clamp(220px,62vw,300px)}
   .carousel{height:clamp(400px,62vh,520px)}
-  .xp-lines{gap:min(30vh,240px)}
+  .xp-lines{gap:min(36vh,290px)}
   .xp-line{white-space:normal;padding:0 var(--pad);font-size:clamp(30px,9vw,64px);line-height:1.05}
   .xp-line.l2{font-size:clamp(24px,7vw,48px)}
-  .hs{overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
-  .hs::-webkit-scrollbar{display:none}
-  .hs-track{height:auto;min-height:0;padding:70px var(--pad) 90px;align-items:flex-start}
-  .hs-card,.hs-intro,.hs-end{scroll-snap-align:center}
+  .hs{overflow:visible}
+  .hs-track{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(36px,6vw,56px) clamp(20px,4vw,40px);align-items:start;width:auto;height:auto;min-height:0;padding:clamp(56px,9vh,90px) var(--pad) clamp(70px,10vh,110px)}
+  .hs-intro,.hs-end{grid-column:1/-1;width:auto}
+  .hs-end{text-align:center;padding-top:8px}
+  .hs-card{width:auto}
   .hs-card:nth-child(n){transform:none}
-  .hs-intro,.hs-end{align-self:center}
+  .hs-card:nth-child(odd){margin-top:clamp(28px,6vw,64px)}
   .bq-grid{grid-template-columns:1fr}
-  .lately-grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 calc(var(--pad) * -1);padding:0 var(--pad) 6px}
-  .lately-grid::-webkit-scrollbar{display:none}
-  .lately-grid figure{flex:0 0 62vw;scroll-snap-align:center}
+  .lately-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 14px}
   .lately-grid figure:nth-child(n){margin-top:0}
+  .lately-grid figure:nth-child(even){margin-top:26px}
+  .lately-grid figure:last-child{grid-column:1/-1;margin-top:0}
+  .lately-grid figure:last-child .ph{aspect-ratio:4/3}
   .visit{grid-template-columns:1fr}
   .ft-grid{grid-template-columns:1fr 1fr}
   .ft-grid > div:first-child{grid-column:1/-1}
+}
+@media (max-width:600px){
+  .hs-track{grid-template-columns:1fr}
+  .hs-card{width:84%}
+  .hs-card:nth-child(n){margin-top:0}
+  .hs-card:nth-child(odd){margin-left:auto}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;scroll-behavior:auto!important}
   .hs{overflow-x:auto}
   .hs-track{height:auto;min-height:0;padding-top:70px;padding-bottom:90px}
   .hs-card:nth-child(n){transform:none}
+}
+@media (prefers-reduced-motion:reduce) and (max-width:900px){
+  .hs{overflow:visible}
 }
 </style>
 </head>
@@ -390,7 +401,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     </div>
   </div>
 
-  <div class="hs" id="hs" tabindex="0" role="region" aria-label="Editorial showcase, scrolls sideways">
+  <div class="hs" id="hs" tabindex="0" role="region" aria-label="Editorial showcase">
     <div class="hs-track" id="hsTrack">
       <div class="hs-intro">
         <span class="eyebrow">The Edit, in five looks</span>
@@ -841,15 +852,27 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   });
 
   // Statements slide in from opposite sides, the ring opens into the showcase
-  gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: '#xpStage', start: 'top top', end: '+=130%', pin: true, scrub: 0.7 } })
-    .fromTo('.xp-line.l1', { xPercent: -70, autoAlpha: 0 }, { xPercent: 0, autoAlpha: 1, duration: 4, ease: 'power2.out' }, 0)
-    .fromTo('.xp-line.l2', { xPercent: 70, autoAlpha: 0 }, { xPercent: 0, autoAlpha: 1, duration: 4, ease: 'power2.out' }, 0.4)
-    .to({}, { duration: 1.6 })
-    .to(RING, { scale: 3.4, alpha: 0, duration: 3.2, ease: 'power2.in' }, 6.2)
-    .to('.xp-line.l1', { xPercent: 30, autoAlpha: 0, duration: 2.6 }, 6.6)
-    .to('.xp-line.l2', { xPercent: -30, autoAlpha: 0, duration: 2.6 }, 6.6);
-
   var mm = gsap.matchMedia();
+
+  // On phones the lines wrap to the full width, so they travel a shorter distance and
+  // stay on screen as the stage scrolls away (no fade-out, which would leave a blank screen).
+  mm.add('(min-width: 901px)', function () {
+    gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: '#xpStage', start: 'top top', end: '+=130%', pin: true, scrub: 0.7 } })
+      .fromTo('.xp-line.l1', { xPercent: -70, autoAlpha: 0 }, { xPercent: 0, autoAlpha: 1, duration: 4, ease: 'power2.out' }, 0)
+      .fromTo('.xp-line.l2', { xPercent: 70, autoAlpha: 0 }, { xPercent: 0, autoAlpha: 1, duration: 4, ease: 'power2.out' }, 0.4)
+      .to({}, { duration: 1.6 })
+      .to(RING, { scale: 3.4, alpha: 0, duration: 3.2, ease: 'power2.in' }, 6.2)
+      .to('.xp-line.l1', { xPercent: 30, autoAlpha: 0, duration: 2.6 }, 6.6)
+      .to('.xp-line.l2', { xPercent: -30, autoAlpha: 0, duration: 2.6 }, 6.6);
+    return function () { RING.scale = 1; RING.alpha = 1; };
+  });
+  mm.add('(max-width: 900px)', function () {
+    gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: '#xpStage', start: 'top top', end: '+=70%', pin: true, scrub: 0.7 } })
+      .fromTo('.xp-line.l1', { y: 36, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 3, ease: 'power2.out' }, 0)
+      .fromTo('.xp-line.l2', { y: 36, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 3, ease: 'power2.out' }, 1.6)
+      .to({}, { duration: 1.4 });
+  });
+
   mm.add('(min-width: 901px)', function () {
     var track = $('#hsTrack');
     var dist = function () { return Math.max(0, track.scrollWidth - window.innerWidth); };
@@ -859,6 +882,12 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     });
     $$('.hs-fig img').forEach(function (img) {
       gsap.fromTo(img, { xPercent: 6 }, { xPercent: -6, ease: 'none', scrollTrigger: { trigger: img.parentNode, containerAnimation: scrollTween, start: 'left right', end: 'right left', scrub: true } });
+    });
+  });
+
+  mm.add('(max-width: 900px)', function () {
+    $$('.hs-card, .hs-intro, .hs-end').forEach(function (el) {
+      gsap.from(el, { opacity: 0, y: 40, duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%' } });
     });
   });
 
